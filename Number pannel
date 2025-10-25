@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number & Color Predictor</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; text-align:center; }
+    h1 { margin-bottom: 10px; }
+    .section { background: #fff; padding: 15px; margin: 15px auto; border-radius: 10px; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    button { padding: 10px 15px; margin: 5px; border:none; border-radius:5px; cursor:pointer; font-weight:bold; }
+    .number-btn { background:#4CAF50; color:white; }
+    .color-btn { background:#2196F3; color:white; }
+    .output { margin-top:10px; font-size:1.2em; font-weight:bold; }
+    .color-box { width:80px; height:80px; display:inline-block; margin:5px; border-radius:8px; line-height:80px; color:white; font-weight:bold; font-size:1em; }
+</style>
+</head>
+<body>
+
+<h1>Number & Color Predictor</h1>
+
+<div class="section" id="number-section">
+    <h2>Number Predictor (1-6)</h2>
+    <button class="number-btn" onclick="predictNumber()">Predict Number</button>
+    <div class="output" id="number-output">-</div>
+</div>
+
+<div class="section" id="color-section">
+    <h2>Color Predictor</h2>
+    <div>
+        <button class="color-btn" onclick="chooseColor('Red')">Red</button>
+        <button class="color-btn" onclick="chooseColor('Green')">Green</button>
+        <button class="color-btn" onclick="chooseColor('Blue')">Blue</button>
+    </div>
+    <div class="output" id="color-output">Prediction: -</div>
+    <div id="color-history"></div>
+</div>
+
+<script>
+// ================= NUMBER PREDICTOR =================
+let numberHistory = [];
+function predictNumber() {
+    // Simple frequency-based prediction
+    let prediction;
+    if(numberHistory.length === 0){
+        prediction = Math.floor(Math.random()*6)+1;
+    } else {
+        let freq = {};
+        numberHistory.forEach(n => freq[n] = (freq[n]||0)+1);
+        prediction = Object.keys(freq).reduce((a,b)=> freq[a]>=freq[b]?a:b);
+    }
+    document.getElementById('number-output').innerText = `Predicted Number: ${prediction}`;
+    // simulate actual roll
+    let actual = Math.floor(Math.random()*6)+1;
+    numberHistory.push(actual);
+}
+
+// ================= COLOR PREDICTOR =================
+let colorHistory = [];
+let colorFreq = { 'Red':0, 'Green':0, 'Blue':0 };
+
+function chooseColor(color){
+    // record actual
+    colorHistory.push(color);
+    colorFreq[color] += 1;
+    // predict next color based on freq
+    let prediction = Object.keys(colorFreq).reduce((a,b)=> colorFreq[a]>=colorFreq[b]?a:b);
+    document.getElementById('color-output').innerText = `Prediction: ${prediction}`;
+    updateColorHistory();
+}
+
+function updateColorHistory(){
+    const container = document.getElementById('color-history');
+    container.innerHTML = '';
+    colorHistory.forEach(c=>{
+        const box = document.createElement('div');
+        box.className='color-box';
+        box.style.background = c==='Red'?'#d9534f':c==='Green'?'#5cb85c':'#337ab7';
+        box.innerText = c;
+        container.appendChild(box);
+    });
+}
+</script>
+
+</body>
+</html>
